@@ -107,13 +107,24 @@ body{background:var(--bg) linear-gradient(180deg,#8a4aa8 0,#5b2c7a 96px,var(--bg
 .save{color:#fff;background:#8a4aa8}
 .scan{display:block;text-align:center;padding:13px;border:1.5px dashed var(--acc);border-radius:14px;color:var(--acc);font-weight:600;margin-bottom:14px;cursor:pointer}
 .login{padding-top:12vh}.login h1{font-size:34px;margin-bottom:6px}.login input+input{margin-top:10px}
+nav button{display:flex;flex-direction:column;align-items:center;gap:3px}nav button *{pointer-events:none}
+nav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.fab.wide{width:auto;padding:0 24px 0 20px;border-radius:31px;font-size:17px;font-weight:600;display:flex;align-items:center;gap:8px}.fab.wide span{font-size:30px;line-height:1}
+.hello{text-align:center;padding:26px 20px 24px}.hello svg{width:170px;margin-bottom:8px;color:var(--ink)}.hello h2{font-size:25px;margin-bottom:0}.hello p{color:var(--mut);margin:8px 0 0;font-size:15px}
+.steps{margin-top:14px;display:grid;gap:10px}
+.step{display:flex;align-items:center;gap:14px;text-align:left;width:100%;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
+.step i{width:34px;height:34px;border-radius:50%;background:var(--bg);display:grid;place-items:center;font-style:normal;font-weight:600;color:var(--acc);flex:none}
+.step.done i{background:var(--pos);color:#0d1a17}.step b{display:block;font-weight:600}.step span{font-size:13px;color:var(--mut)}.step em{margin-left:auto;color:var(--mut);font-style:normal;font-size:22px}
+.qrow{display:flex;gap:8px;overflow-x:auto;margin:0 -18px 16px;padding:0 18px 4px;scrollbar-width:none}
+.qrow button{flex:none;padding:10px 14px;border-radius:20px;background:var(--card);border:1px solid var(--line);font-size:14px;font-weight:500;display:flex;align-items:center;gap:8px}
+.qrow i{width:9px;height:9px;border-radius:50%}
 </style>
 </head>
 <body>
 <main id="app"></main>
 <button class="fab" id="fab" aria-label="Novo lançamento">+</button>
 <nav><div class="in" id="nav">
-<button data-t="home" class="on">Resumo</button><button data-t="list">Lançamentos</button><button data-t="goals">Limites</button>
+<button data-t="home" class="on"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Resumo</button><button data-t="list"><svg viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg>Lançamentos</button><button data-t="goals"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>Limites</button>
 </div></nav>
 <div class="shade" id="shade"><div class="sheet" id="sheet"></div></div>
 <script>
@@ -158,10 +169,10 @@ function insights(){
 
 function home(){
   var list=inMonth(cur.y,cur.m),g=sum(list,"g"),r=sum(list,"r"),left=r-g,cats=byCat(list),h="";
-  if(!list.length)return '<div class="empty">Nada lançado em '+MES[cur.m]+' ainda.<br>Toque no + para começar.</div>';
+  if(!list.length)return emptyHome();
   var mx=Math.max(r,g,Math.abs(left),1);
   function col(l,v,c){var ht=Math.max(8,Math.abs(v)/mx*150);return '<div class="col"><div class="barw"><i style="height:'+ht+'px;background:'+c+';box-shadow:0 0 24px '+c+'66"></i></div><b>'+R(v)+'</b><span class="lbl">'+l+'</span></div>'}
-  h+='<div class="panel chart">'+col('Entradas',r,'#1fb5a0')+col('Gastos',g,'#ee86a8')+col('Restante',left,left<0?'#f06a74':'#a074c4')+'</div>';
+  h+=quick()+'<div class="panel chart">'+col('Entradas',r,'#1fb5a0')+col('Gastos',g,'#ee86a8')+col('Restante',left,left<0?'#f06a74':'#a074c4')+'</div>';
   var ins=insights();
   h+='<section><h2>Atenção</h2>';
   if(!ins.length)h+='<div class="alert ok"><div><strong>Tudo tranquilo por enquanto</strong><span>Nenhum gasto fora do normal. Defina limites na aba Limites para alertas mais precisos.</span></div></div>';
@@ -201,9 +212,20 @@ function homeOld(){
   return h+'</section>';
 }
 
+function greet(){var h=new Date().getHours(),g=h<12?"Bom dia":h<18?"Boa tarde":"Boa noite",n=names[me];return g+(n?", "+n:"")}
+function quick(){return '<div class="lbl" style="margin:0 0 8px">Lançar rápido</div><div class="qrow">'+["Mercado","Comer fora","Transporte","Casa","Lazer"].map(function(c){return '<button data-q="'+c+'"><i style="background:'+CATS[c]+'"></i>'+c+'</button>'}).join("")+'<button data-q="r"><i style="background:var(--pos)"></i>Entrada</button></div>'}
+function emptyHome(){
+  var cm=cur.y===now.getFullYear()&&cur.m===now.getMonth();
+  var art='<svg viewBox="0 0 160 90" aria-hidden="true"><line x1="6" y1="78" x2="154" y2="78" stroke="currentColor" stroke-dasharray="3 5" opacity=".3"/><path d="M20 78V38a14 14 0 0 1 28 0V78Z" fill="#1fb5a0"/><path d="M66 78V60a14 14 0 0 1 28 0V78Z" fill="#ee86a8"/><path d="M112 78V60a14 14 0 0 1 28 0V78Z" fill="#a074c4"/></svg>';
+  if(!cm)return '<div class="panel hello">'+art+'<h2>Nada em '+MES[cur.m]+' por aqui</h2><p>Use as setas para navegar entre os meses ou lance algo neste mês.</p><button class="save" data-q="now" style="margin-top:16px">Ir para o mês atual</button></div>';
+  var st=[["r","Registre o que entrou","Salário e outras entradas do mês",0],["Mercado","Lance o primeiro gasto","Leva uns 5 segundos",0],["lim","Defina limites por categoria",Object.keys(limits).length?"Já definidos. Veja na aba Limites":"Assim o app avisa quando passar do ritmo",Object.keys(limits).length?1:0],["scan","Leia um comprovante","Foto ou print do Pix, cartão ou nota",0]];
+  var h='<div class="panel hello">'+art+'<h2>'+greet()+'</h2><p>Vamos começar '+MES[cur.m]+'? Escolha por onde.</p></div><div class="steps">';
+  st.forEach(function(x,i){h+='<button class="step'+(x[3]?' done':'')+'" data-q="'+x[0]+'"><i>'+(x[3]?'✓':i+1)+'</i><div><b>'+x[1]+'</b><span>'+x[2]+'</span></div><em>›</em></button>'});
+  return h+'</div><p class="note" style="text-align:center;margin-top:18px">Sua esposa entra com o login dela e os lançamentos aparecem nos dois celulares.</p>';
+}
 function listv(){
   var list=inMonth(cur.y,cur.m).sort(function(a,b){return a.d<b.d?1:a.d>b.d?-1:(b.ts||0)-(a.ts||0)});
-  if(!list.length)return'<div class="empty">Nenhum lançamento em '+MES[cur.m]+'.</div>';
+  if(!list.length)return'<div class="panel hello"><h2>Nenhum lançamento em '+MES[cur.m]+'</h2><p>Quando houver, eles aparecem aqui, do mais recente para o mais antigo.</p><button class="save" data-q="Mercado" style="margin-top:16px">Lançar um gasto</button></div>';
   var h="",last="";
   list.forEach(function(e){
     if(e.d!==last){last=e.d;var dt=new Date(e.d+"T12:00:00");
@@ -221,8 +243,9 @@ function goals(){
 
 function render(){
   var a=document.getElementById("app");
+  var fb=document.getElementById("fab"),em=loaded&&tab!=="goals"&&!inMonth(cur.y,cur.m).length;fb.className="fab"+(em?" wide":"");fb.innerHTML=em?"<span>+</span> Lançar":"+";
   if(tab==="goals"&&a.querySelector("input:focus"))return;
-  var head='<div class="pill"><button id="pv" aria-label="Mês anterior">‹</button><div><b>'+MES[cur.m]+' '+cur.y+'</b><span>'+inMonth(cur.y,cur.m).length+' lançamentos</span></div><button id="nx" aria-label="Próximo mês">›</button></div>';
+  var head='<div class="pill"><button id="pv" aria-label="Mês anterior">‹</button><div><b>'+MES[cur.m]+' '+cur.y+'</b><span>'+inMonth(cur.y,cur.m).length+(inMonth(cur.y,cur.m).length===1?' lançamento':' lançamentos')+'</span></div><button id="nx" aria-label="Próximo mês">›</button></div>';
   var body=!loaded?'<div class="empty">Carregando…</div>':tab==="home"?home():tab==="list"?listv():goals();
   a.innerHTML=(tab==="goals"?"":head)+body;
   var pv=document.getElementById("pv"),nx=document.getElementById("nx");
@@ -254,7 +277,7 @@ function openSheet(e,pre){
   document.getElementById("fs").onclick=save;
   var fx=document.getElementById("fx");
   if(fx)fx.onclick=function(){if(fx.dataset.s){DB.del(editing.id);all=all.filter(function(x){return x.id!==editing.id});closeSheet();render()}else{fx.dataset.s=1;fx.textContent="Toque de novo para excluir"}};
-  if(!e&&!pre)setTimeout(function(){document.getElementById("fv").focus()},120);
+  if(!e&&(!pre||pre.q))setTimeout(function(){document.getElementById("fv").focus()},120);
 }
 function shrink(f){return new Promise(function(ok,no){var im=new Image(),u=URL.createObjectURL(f);im.onload=function(){var k=Math.min(1,1400/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(function(b){b?ok(b):no()},'image/jpeg',.85)};im.onerror=no;im.src=u})}
 async function scan(f){
@@ -335,6 +358,14 @@ if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(
   if(s.data.session)boot(s.data.session);else loginView();
 })();
 
+document.addEventListener('click',function(e){
+  var b=e.target.closest&&e.target.closest('[data-q]');if(!b)return;var q=b.dataset.q;
+  if(q==='now'){cur={y:now.getFullYear(),m:now.getMonth()};render()}
+  else if(q==='lim')document.querySelector('#nav button[data-t="goals"]').click();
+  else if(q==='scan')openSheet(null);
+  else if(q==='r')openSheet(null,{t:'r',c:'Renda',p:'',v:'',n:'Salário',d:ymd(new Date()),q:1});
+  else openSheet(null,{t:'g',c:q,p:'Pix',v:'',n:'',d:ymd(new Date()),q:1});
+});
 </script>
 </body>
 </html>
