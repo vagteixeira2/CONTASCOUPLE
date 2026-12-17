@@ -11,3 +11,5 @@ Finanças do casal: lançar gastos pelo celular, ver o mês e receber alertas de
 
 ## No celular
 Abra o endereço e use "Adicionar à tela inicial". No Android (Chrome), o app instalado também aparece no menu Compartilhar de imagens. No iPhone, abra o app e toque em "Ler comprovante".
+
+6. **Compromissos (contas com vencimento):** rode também `schema-compromissos.sql` no SQL Editor.
