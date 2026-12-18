@@ -531,7 +531,7 @@ function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorag
 var PAL=[["Roxo",280],["Azul",215],["Turquesa",178],["Verde",148],["Âmbar",36],["Terracota",16],["Rosa",335],["Grafite",-1]];
 function hashHue(id){var h=0;for(var i=0;i<id.length;i++)h=(h*31+id.charCodeAt(i))>>>0;return h%360}
 function dynHue(){var d=new Date(),t=d.getHours()+d.getMinutes()/60,K=[[0,255],[5,265],[7,36],[12,200],[17,16],[19,330],[22,265],[24,255]];for(var i=1;i<K.length;i++)if(t<=K[i][0]){var a=K[i-1],b=K[i];return a[1]+(b[1]-a[1])*(t-a[0])/(b[0]-a[0])}return 255}
-function pickHue(){var c=ls('ct_cor')||'auto';if(c==='dyn')return dynHue();if(c==='auto')return me?hashHue(me):280;return Number(c)}
+function pickHue(){var c=ls('ct_cor')||'auto';if(c!=='auto'&&c!=='dyn'&&isNaN(Number(c))){c='auto';ls('ct_cor','auto')}if(c==='dyn')return dynHue();if(c==='auto')return me?hashHue(me):280;return Number(c)}
 function applyTheme(){
   var m=ls('ct_mode')||'auto',eff=m==='auto'?(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):m,dk=eff==='dark',h=pickHue(),g=h<0,hh=g?220:Math.round(h),r=document.documentElement;
   r.dataset.theme=eff;
@@ -699,7 +699,7 @@ document.addEventListener('click',function(e){
   else openSheet(null,{t:'g',c:q,p:'Pix',v:'',n:'',d:ymd(new Date()),q:1});
 });
 document.addEventListener('click',function(e){
-  var b=e.target.closest&&e.target.closest('[data-m],[data-c]');if(!b)return;
+  var b=e.target.closest&&e.target.closest('#sm [data-m],.sw [data-c]');if(!b)return;
   if(b.dataset.m)ls('ct_mode',b.dataset.m);else ls('ct_cor',b.dataset.c);
   applyTheme();render();
 });
